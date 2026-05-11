@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - The C-level Surf and Summit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #48C9B0 50%, #1B4F72 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ========== BEACH BACKGROUND DECORATIONS ========== */
+        .ocean-waves {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: repeating-linear-gradient(transparent, transparent 49px, rgba(255,255,255,0.3) 49px, rgba(255,255,255,0.3) 51px);
+            animation: waveMove 3s infinite linear;
+        }
+
+        @keyframes waveMove {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 100px; }
+        }
+
+        .tree-left {
+            position: fixed;
+            bottom: 0;
+            left: 20px;
+            width: 120px;
+            height: 250px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tree-right {
+            position: fixed;
+            bottom: 0;
+            right: 20px;
+            width: 120px;
+            height: 250px;
+            pointer-events: none;
+            z-index: 0;
+            transform: scaleX(-1);
+        }
+
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            left: 40px;
+            width: 30px;
+            height: 180px;
+            background: linear-gradient(90deg, #8B5A2B, #A0522D);
+            border-radius: 15px;
+        }
+
+        .leaves {
+            position: absolute;
+            top: 50px;
+            left: 15px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #228B22, #006400);
+            border-radius: 50%;
+            box-shadow: -20px -20px 0 #006400, 20px -20px 0 #228B22;
+        }
+
+        .coconut {
+            position: absolute;
+            top: 100px;
+            left: 45px;
+            width: 20px;
+            height: 25px;
+            background: #5D3A1A;
+            border-radius: 50%;
+        }
+
+        .surfboard {
+            position: fixed;
+            top: 15%;
+            right: 8%;
+            width: 80px;
+            height: 30px;
+            background: linear-gradient(135deg, #FF6B6B, #FFE66D);
+            border-radius: 30px;
+            transform: rotate(15deg);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 4s ease-in-out infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(15deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        .sun {
+            position: fixed;
+            top: 20px;
+            right: 50px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: sunGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes sunGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(255,215,0,0.5); }
+            50% { box-shadow: 0 0 60px rgba(255,215,0,0.8); }
+        }
+
+        .cloud {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.8;
+        }
+
+        .cloud1 {
+            top: 15%;
+            left: 10%;
+            width: 120px;
+            height: 60px;
+            animation: cloudMove 20s linear infinite;
+        }
+        .cloud1:before, .cloud1:after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+        .cloud1:before {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            left: 15px;
+        }
+        .cloud1:after {
+            width: 80px;
+            height: 80px;
+            top: -40px;
+            left: 50px;
+        }
+
+        @keyframes cloudMove {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        /* ========== REGISTER FORM ========== */
+        .register-container {
+            width: 100%;
+            max-width: 550px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .register-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            border: 1px solid rgba(247, 201, 72, 0.3);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: #f7c948;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 40px;
+            box-shadow: 0 5px 20px rgba(247,201,72,0.4);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            color: #0a2e4d;
+            margin-top: 8px;
+            font-weight: 800;
+        }
+
+        .logo p {
+            color: #5a7c9a;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #0a2e4d;
+            font-size: 13px;
+        }
+
+        .form-group label i {
+            color: #f7c948;
+            margin-right: 8px;
+            width: 18px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f7c948;
+            box-shadow: 0 0 0 3px rgba(247,201,72,0.2);
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f7c948 0%, #e6a817 100%);
+            color: #0a2e4d;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(247,201,72,0.4);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            color: #5a7c9a;
+            font-size: 13px;
+        }
+
+        .login-link a {
+            color: #f7c948;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .login-link a:hover {
+            color: #e6a817;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            text-align: center;
+            display: none;
+            font-size: 13px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            text-align: center;
+            display: none;
+            font-size: 13px;
+            border-left: 4px solid #28a745;
+        }
+
+        .password-strength {
+            margin-top: 6px;
+            height: 3px;
+            border-radius: 2px;
+            background: #e0e8f0;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .strength-text {
+            font-size: 10px;
+            margin-top: 4px;
+            color: #5a7c9a;
+        }
+
+        @media (max-width: 768px) {
+            .register-card {
+                padding: 25px 20px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .tree-left, .tree-right {
+                opacity: 0.4;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Beach Background Decorations -->
+    <div class="ocean-waves">
+        <div class="wave" style="bottom: 0; height: 60px;"></div>
+        <div class="wave" style="bottom: 60px; height: 40px; opacity: 0.5;"></div>
+    </div>
+
+    <div class="tree-left">
+        <div class="trunk"></div>
+        <div class="leaves"></div>
+        <div class="coconut"></div>
+    </div>
+    <div class="tree-right">
+        <div class="trunk"></div>
+        <div class="leaves"></div>
+        <div class="coconut"></div>
+    </div>
+
+    <div class="surfboard"></div>
+    <div class="sun"></div>
+    <div class="cloud cloud1"></div>
+
+    <div class="register-container">
+        <div class="register-card">
+            <div class="logo">
+                <div class="logo-icon">🏄‍♂️</div>
+                <h1>THE C-LEVEL</h1>
+                <p>Surf & Summit Hotel</p>
+                <p style="font-size: 11px;">🌊 Beachfront • 🏔️ Mountain View</p>
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Contact Number</label>
+                        <input type="tel" id="contactNumber" required placeholder="+63 912 345 6789">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" required placeholder="Create a password">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText"></div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-check-circle"></i> Confirm Password</label>
+                    <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+                </div>
+
+                <button type="submit" class="register-btn">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <a href="index.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Philippine mobile number validation
+        function isValidPhilippineNumber(number) {
+            // Remove spaces, dashes, and parentheses
+            const cleanNumber = number.replace(/[\s\-\(\)]/g, '');
+            // Check if it's a valid PH mobile number
+            const phPattern = /^(09|\+639|639)\d{9}$/;
+            return phPattern.test(cleanNumber);
+        }
+
+        // Format phone number as user types
+        const contactInput = document.getElementById('contactNumber');
+        contactInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+            if (value.startsWith('0') && value.length > 11) {
+                value = value.slice(0, 11);
+            } else if (value.startsWith('63') && value.length > 12) {
+                value = value.slice(0, 12);
+            }
+            // Format as +63 XXX XXX XXXX
+            if (value.startsWith('09') && value.length >= 11) {
+                this.value = `+63 ${value.slice(1, 4)} ${value.slice(4, 7)} ${value.slice(7, 11)}`;
+            } else if (value.startsWith('639') && value.length >= 12) {
+                this.value = `+${value.slice(0, 3)} ${value.slice(3, 6)} ${value.slice(6, 9)} ${value.slice(9, 13)}`;
+            }
+        });
+
+        // Password strength checker
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+            
+            const percentage = (strength / 5) * 100;
+            strengthBar.style.width = percentage + '%';
+            
+            if (percentage < 20) {
+                strengthBar.style.backgroundColor = '#dc3545';
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = '#dc3545';
+            } else if (percentage < 60) {
+                strengthBar.style.backgroundColor = '#f7c948';
+                strengthText.textContent = 'Medium password';
+                strengthText.style.color = '#e6a817';
+            } else {
+                strengthBar.style.backgroundColor = '#28a745';
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = '#28a745';
+            }
+            
+            if (password.length === 0) {
+                strengthText.textContent = '';
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const contactNumber = document.getElementById('contactNumber').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            // Validation
+            if (fullName.length < 2) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter your full name';
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter a valid email address';
+                return;
+            }
+            
+            if (!isValidPhilippineNumber(contactNumber)) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter a valid Philippine mobile number (e.g., 09123456789 or +639123456789)';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match!';
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Password must be at least 6 characters!';
+                return;
+            }
+            
+            try {
+                // Check if user already exists
+                const checkResponse = await fetch(`${API_URL}/users`);
+                const existingUsers = await checkResponse.json();
+                
+                if (existingUsers.some(u => u.email === email)) {
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Email already registered! Please login.';
+                    return;
+                }
+                
+                // Create new user with contact number
+                const userData = {
+                    name: fullName,
+                    email: email,
+                    contact_number: contactNumber,
+                    password: password,
+                    role: 'customer'
+                };
+                
+                const response = await fetch(`${API_URL}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                
+                if (response.ok) {
+                    const newUser = await response.json();
+                    
+                    // Auto-login after registration
+                    localStorage.setItem('loggedInUser', JSON.stringify({
+                        id: newUser.user_id,
+                        name: newUser.name,
+                        email: newUser.email,
+                        contact_number: contactNumber,
+                        role: newUser.role,
+                        isLoggedIn: true
+                    }));
+                    
+                    successDiv.style.display = 'block';
+                    successDiv.innerHTML = '<i class="fas fa-check-circle"></i> Account created successfully! Welcome to The C-level! 🌊🏄‍♂️';
+                    
+                    // Redirect to customer dashboard after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'customer-dashboard.html';
+                    }, 2000);
+                } else {
+                    const error = await response.json();
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + (error.error || 'Registration failed');
+                }
+            } catch (error) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

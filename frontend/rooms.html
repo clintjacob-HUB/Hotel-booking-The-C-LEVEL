@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Management - The C-level Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #48C9B0 50%, #1B4F72 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: rgba(10, 46, 77, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            z-index: 100;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            background: #f7c948;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-img span {
+            font-size: 45px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar-header p {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 25px;
+            margin: 5px 15px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover {
+            background: rgba(247, 201, 72, 0.2);
+            transform: translateX(5px);
+        }
+
+        .nav-item i {
+            width: 30px;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .nav-item.active {
+            background: rgba(247, 201, 72, 0.2);
+            border-left: 3px solid #f7c948;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 25px 35px;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(247,201,72,0.3);
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            color: #0a2e4d;
+            font-weight: 700;
+        }
+
+        .page-title h1 i {
+            color: #f7c948;
+            margin-right: 10px;
+        }
+
+        .page-title p {
+            color: #5a7c9a;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            background: #f7c948;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #0a2e4d;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 25px;
+            border: 1px solid rgba(247,201,72,0.3);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #0a2e4d;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #5a7c9a;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #f7c948;
+            color: #0a2e4d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #e6a817;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .btn-warning {
+            background: #f7c948;
+            color: #0a2e4d;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Table */
+        .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(247,201,72,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(247,201,72,0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e8f0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #0a2e4d;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-booked {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 450px;
+            max-width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .close {
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-img"><span>🏄‍♂️</span></div>
+            <h2>THE C-LEVEL</h2>
+            <p>Admin Portal</p>
+        </div>
+        <div class="nav-menu">
+            <a href="admin-dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="rooms.html" class="nav-item active"><i class="fas fa-bed"></i> Rooms</a>
+            <a href="bookings.html" class="nav-item"><i class="fas fa-calendar-check"></i> Bookings</a>
+            <a href="customers.html" class="nav-item"><i class="fas fa-users"></i> Customers</a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: 50px;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h1><i class="fas fa-bed"></i> Room Management</h1>
+                <p>Add, edit, or remove hotel rooms</p>
+            </div>
+            <div class="admin-profile">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div><div id="adminName">Admin</div><div style="font-size:12px;">Administrator</div></div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-number" id="totalRooms">0</div><div class="stat-label">Total Rooms</div></div>
+            <div class="stat-card"><div class="stat-number" id="availableRooms">0</div><div class="stat-label">Available</div></div>
+            <div class="stat-card"><div class="stat-number" id="bookedRooms">0</div><div class="stat-label">Booked</div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> All Rooms</h3>
+                <button class="btn-primary" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Room</button>
+            </div>
+            <div id="roomsList">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add New Room</h3><span class="close" onclick="closeAddModal()">&times;</span></div>
+            <form id="addForm">
+                <div class="form-group"><label>Room Type</label><input type="text" id="roomType" required></div>
+                <div class="form-group"><label>Price (₱)</label><input type="number" id="roomPrice" required></div>
+                <div class="form-group"><label>Status</label><select id="roomStatus"><option value="available">Available</option><option value="booked">Booked</option></select></div>
+                <button type="submit" class="btn-primary" style="width:100%">Add Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Edit Room</h3><span class="close" onclick="closeEditModal()">&times;</span></div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group"><label>Room Type</label><input type="text" id="editType" required></div>
+                <div class="form-group"><label>Price (₱)</label><input type="number" id="editPrice" required></div>
+                <div class="form-group"><label>Status</label><select id="editStatus"><option value="available">Available</option><option value="booked">Booked</option></select></div>
+                <button type="submit" class="btn-primary" style="width:100%">Update Room</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        
+        const user = localStorage.getItem('loggedInUser');
+        if (!user) window.location.href = 'index.html';
+        const userData = JSON.parse(user);
+        document.getElementById('adminName').innerText = userData.name;
+        document.getElementById('adminAvatar').innerText = userData.name.charAt(0).toUpperCase();
+
+        function logout() { localStorage.removeItem('loggedInUser'); window.location.href = 'index.html'; }
+
+        async function loadRooms() {
+            const res = await fetch(`${API_URL}/rooms`);
+            const rooms = await res.json();
+            const total = rooms.length;
+            const available = rooms.filter(r => r.status === 'available').length;
+            document.getElementById('totalRooms').innerText = total;
+            document.getElementById('availableRooms').innerText = available;
+            document.getElementById('bookedRooms').innerText = total - available;
+            
+            let html = '<table><thead><tr><th>ID</th><th>Room Type</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+            rooms.forEach(room => {
+                html += `<tr>
+                    <td>#${room.room_id}</td>
+                    <td>${room.room_type}</td>
+                    <td>₱${room.price.toLocaleString()}</td>
+                    <td><span class="badge badge-${room.status}">${room.status}</span></td>
+                    <td><button class="btn-warning" onclick="editRoom(${room.room_id}, '${room.room_type}', ${room.price}, '${room.status}')">Edit</button>
+                    <button class="btn-danger" onclick="deleteRoom(${room.room_id})">Delete</button></td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('roomsList').innerHTML = html;
+        }
+
+        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeAddModal() { document.getElementById('addModal').style.display = 'none'; document.getElementById('addForm').reset(); }
+        
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetch(`${API_URL}/rooms`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room_type: document.getElementById('roomType').value, price: parseInt(document.getElementById('roomPrice').value), status: document.getElementById('roomStatus').value })
+            });
+            closeAddModal();
+            loadRooms();
+        });
+
+        function editRoom(id, type, price, status) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editType').value = type;
+            document.getElementById('editPrice').value = price;
+            document.getElementById('editStatus').value = status;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetch(`${API_URL}/rooms/${document.getElementById('editId').value}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room_type: document.getElementById('editType').value, price: parseInt(document.getElementById('editPrice').value), status: document.getElementById('editStatus').value })
+            });
+            closeEditModal();
+            loadRooms();
+        });
+
+        async function deleteRoom(id) {
+            if (confirm('Delete this room?')) {
+                await fetch(`${API_URL}/rooms/${id}`, { method: 'DELETE' });
+                loadRooms();
+            }
+        }
+
+        loadRooms();
+    </script>
+</body>
+</html>
